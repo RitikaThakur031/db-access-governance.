@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}DB Access Governance{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">DB</div>
+            <div>
+                <h2>Access Governance</h2>
+                <span>Security Management</span>
+            </div>
+        </div>
+
+        <!-- USER PROFILE -->
+        <div class="sidebar-user">
+            <strong>{{ session.get('full_name', 'User') }}</strong>
+            <span>{{ session.get('role', 'User') }}</span>
+        </div>
+
+        <!-- NAVIGATION -->
+        <nav class="sidebar-nav">
+
+            <span class="nav-heading">MAIN MENU</span>
+
+            <a href="{{ url_for('dashboard') }}"
+               class="{% if request.endpoint == 'dashboard' %}active{% endif %}">
+                Dashboard
+            </a>
+
+            {% if session.get('role') == 'Admin' %}
+
+            <a href="{{ url_for('users') }}"
+               class="{% if request.endpoint == 'users' %}active{% endif %}">
+                User Management
+            </a>
+
+            <a href="{{ url_for('databases') }}"
+               class="{% if request.endpoint == 'databases' %}active{% endif %}">
+                Database Management
+            </a>
+
+            <a href="{{ url_for('received_requests') }}"
+               class="{% if request.endpoint == 'received_requests' %}active{% endif %}">
+                Received Requests
+            </a>
+
+            {% endif %}
+
+            <a href="{{ url_for('send_request') }}"
+               class="{% if request.endpoint == 'send_request' %}active{% endif %}">
+                Send Access Request
+            </a>
+
+            <a href="{{ url_for('my_requests') }}"
+               class="{% if request.endpoint == 'my_requests' %}active{% endif %}">
+                My Requests
+            </a>
+
+            <a href="{{ url_for('access_grants') }}"
+               class="{% if request.endpoint == 'access_grants' %}active{% endif %}">
+                Access Grants
+            </a>
+
+            <a href="{{ url_for('security_risks') }}"
+               class="{% if request.endpoint == 'security_risks' %}active{% endif %}">
+                Security Risks
+            </a>
+
+            {% if session.get('role') == 'Admin' %}
+
+            <a href="{{ url_for('audit_logs') }}"
+               class="{% if request.endpoint == 'audit_logs' %}active{% endif %}">
+                Audit Logs
+            </a>
+
+            {% endif %}
+
+            <span class="nav-heading">ACCOUNT</span>
+
+            <a href="{{ url_for('settings') }}"
+               class="{% if request.endpoint == 'settings' %}active{% endif %}">
+                Settings
+            </a>
+
+        </nav>
+
+        <!-- SIDEBAR BOTTOM -->
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-user">
+                <strong>{{ session.get('full_name', 'User') }}</strong>
+                <span>{{ session.get('role', 'User') }}</span>
+            </div>
+
+            <a href="{{ url_for('logout') }}" class="logout-link">
+                Logout
+            </a>
+
+            <p style="color: var(--muted); font-size: 11px; margin-top: 15px;">
+                DB Access Governance<br>
+                Secure Database Management
+            </p>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="page-header">
+            <div>
+                <h1>Database Access Governance</h1>
+                <p>Manage database permissions securely</p>
+            </div>
+        </header>
+
+        <section class="content-area">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}
+            {% endblock %}
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

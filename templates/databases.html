@@ -1,0 +1,85 @@
+
+{% extends "base.html" %}
+
+{% block title %}Governed Databases | DB Access Governance{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Governed Databases</h1>
+        <p>View and monitor all registered databases.</p>
+    </div>
+</div>
+
+<div class="table-container">
+
+    <div class="table-header">
+        <h2>Database Registry</h2>
+        <span class="record-count">
+            Total Databases: {{ databases|length }}
+        </span>
+    </div>
+
+    {% if databases %}
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Database Name</th>
+                    <th>Environment</th>
+                    <th>Owner Team</th>
+                    <th>Sensitivity</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for database in databases %}
+                <tr>
+                    <td>{{ database.database_id }}</td>
+
+                    <td>
+                        <strong>{{ database.name }}</strong>
+                    </td>
+
+                    <td>{{ database.environment }}</td>
+
+                    <td>{{ database.owner_team }}</td>
+
+                    <td>
+                        <span class="status-badge">
+                            {{ database.sensitivity }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="status-badge
+                            {% if database.status == 'Active' %}
+                                status-active
+                            {% else %}
+                                status-inactive
+                            {% endif %}">
+                            {{ database.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <h3>No Databases Found</h3>
+        <p>No governed databases are currently registered.</p>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

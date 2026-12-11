@@ -1,0 +1,79 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Received Access Requests</h1>
+    <p>Review and manage database access requests submitted by users.</p>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Request ID</th>
+                <th>User</th>
+                <th>Username</th>
+                <th>Database</th>
+                <th>Permission</th>
+                <th>Access Type</th>
+                <th>Justification</th>
+                <th>Status</th>
+                <th>Requested At</th>
+                <th>Review</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in requests %}
+            <tr>
+                <td>{{ item.request_id }}</td>
+                <td>{{ item.full_name }}</td>
+                <td>{{ item.username }}</td>
+                <td>{{ item.database_name or '-' }}</td>
+                <td>{{ item.permission_level }}</td>
+                <td>{{ item.access_type }}</td>
+                <td>{{ item.justification }}</td>
+                <td>{{ item.status }}</td>
+                <td>{{ item.requested_at }}</td>
+
+                <td>
+                    {% if item.status == 'Pending' %}
+                    <form method="POST"
+                          action="{{ url_for('review_request', request_id=item.request_id) }}">
+
+                        <input type="text"
+                               name="review_note"
+                               placeholder="Review note (optional)">
+
+                        <button type="submit"
+                                name="decision"
+                                value="Approved"
+                                class="btn btn-primary">
+                            Approve
+                        </button>
+
+                        <button type="submit"
+                                name="decision"
+                                value="Rejected"
+                                class="btn btn-danger">
+                            Reject
+                        </button>
+                    </form>
+                    {% else %}
+                    Reviewed
+                    {% endif %}
+                </td>
+            </tr>
+
+            {% else %}
+            <tr>
+                <td colspan="10">No access requests found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

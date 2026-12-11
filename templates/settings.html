@@ -1,0 +1,341 @@
+
+{% extends "base.html" %}
+
+{% block title %}Settings | DB Access Governance{% endblock %}
+
+{% block content %}
+
+<style>
+.settings-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 22px;
+}
+
+.settings-card h2 {
+    margin: 0 0 18px;
+    font-size: 19px;
+}
+
+.settings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.settings-field label {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+.settings-field input,
+.settings-field select,
+.user-table input,
+.user-table select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.settings-btn {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 7px;
+    background: var(--primary);
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.settings-btn.danger {
+    background: #c0392b;
+}
+
+.settings-btn:hover {
+    opacity: .85;
+}
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.profile-item {
+    padding: 15px;
+    background: var(--bg);
+    border-radius: 8px;
+}
+
+.profile-item span {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.user-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+}
+
+.user-table th,
+.user-table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    font-size: 13px;
+    vertical-align: top;
+}
+
+.user-table th {
+    color: var(--muted);
+}
+
+.user-table form {
+    min-width: 110px;
+}
+
+.user-table button {
+    margin-top: 6px;
+}
+
+@media(max-width: 700px) {
+    .settings-grid,
+    .profile-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="page-heading">
+    <h2>Settings</h2>
+    <p>Manage your account and application users.</p>
+</div>
+
+<!-- MY ACCOUNT -->
+
+<div class="settings-card">
+    <h2>My Account</h2>
+
+    <div class="profile-grid">
+        <div class="profile-item">
+            <span>Full Name</span>
+            <strong>{{ account.full_name }}</strong>
+        </div>
+
+        <div class="profile-item">
+            <span>Username</span>
+            <strong>{{ account.username }}</strong>
+        </div>
+
+        <div class="profile-item">
+            <span>Email</span>
+            <strong>{{ account.email or 'Not provided' }}</strong>
+        </div>
+
+        <div class="profile-item">
+            <span>Role</span>
+            <strong>{{ account.role }}</strong>
+        </div>
+
+        <div class="profile-item">
+            <span>Status</span>
+            <strong>{{ account.status }}</strong>
+        </div>
+    </div>
+</div>
+
+{% if session.get('role') == 'Admin' %}
+
+<!-- ADD USER -->
+
+<div class="settings-card">
+    <h2>Add New User</h2>
+
+    <form method="POST"
+          action="{{ url_for('add_user') }}"
+          class="settings-grid">
+
+        <div class="settings-field">
+            <label>Full Name *</label>
+            <input type="text" name="full_name" required>
+        </div>
+
+        <div class="settings-field">
+            <label>Username *</label>
+            <input type="text" name="username" required>
+        </div>
+
+        <div class="settings-field">
+            <label>Email</label>
+            <input type="email" name="email">
+        </div>
+
+        <div class="settings-field">
+            <label>Job Title</label>
+            <input type="text" name="job_title">
+        </div>
+
+        <div class="settings-field">
+            <label>Department *</label>
+            <select name="department_id" required>
+                <option value="">Select Department</option>
+                {% for department in departments %}
+                <option value="{{ department.department_id }}">
+                    {{ department.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="settings-field">
+            <label>Role *</label>
+            <select name="role" required>
+                <option value="User">User</option>
+                <option value="Admin">Admin</option>
+            </select>
+        </div>
+
+        <div class="settings-field">
+            <label>Initial Password *</label>
+            <input type="password"
+                   name="password"
+                   minlength="8"
+                   required>
+        </div>
+
+        <div class="settings-field" style="display:flex;align-items:end;">
+            <button type="submit" class="settings-btn">
+                Add User
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<!-- USER MANAGEMENT -->
+
+<div class="settings-card">
+    <h2>User Management</h2>
+
+    <div class="table-wrapper">
+        <table class="user-table">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Username</th>
+                    <th>Department</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Change Role</th>
+                    <th>Account Status</th>
+                    <th>Reset Password</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for user in all_users %}
+                <tr>
+                    <td>{{ user.user_id }}</td>
+                    <td>{{ user.full_name }}</td>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.department_name or 'N/A' }}</td>
+                    <td>{{ user.role }}</td>
+                    <td>{{ user.status }}</td>
+
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('change_user_role', user_id=user.user_id) }}">
+
+                            <select name="role">
+                                <option value="User"
+                                    {% if user.role == 'User' %}selected{% endif %}>
+                                    User
+                                </option>
+                                <option value="Admin"
+                                    {% if user.role == 'Admin' %}selected{% endif %}>
+                                    Admin
+                                </option>
+                            </select>
+
+                            <button type="submit" class="settings-btn">
+                                Update
+                            </button>
+                        </form>
+                    </td>
+
+                    <td>
+                        {% if user.user_id != session.get('user_id') %}
+                        <form method="POST"
+                              action="{{ url_for('change_user_status', user_id=user.user_id) }}">
+
+                            {% if user.status == 'Active' %}
+                            <input type="hidden" name="status" value="Inactive">
+                            <button type="submit"
+                                    class="settings-btn danger">
+                                Deactivate
+                            </button>
+                            {% else %}
+                            <input type="hidden" name="status" value="Active">
+                            <button type="submit" class="settings-btn">
+                                Activate
+                            </button>
+                            {% endif %}
+                        </form>
+                        {% else %}
+                        Current Admin
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('reset_user_password', user_id=user.user_id) }}">
+
+                            <input type="password"
+                                   name="new_password"
+                                   minlength="8"
+                                   placeholder="New password"
+                                   required>
+
+                            <button type="submit" class="settings-btn">
+                                Reset
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9">No users found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+</div>
+
+{% else %}
+
+<div class="settings-card">
+    <h2>Administrator Controls</h2>
+    <p>You have standard user access. Only administrators can add users, change roles, and manage accounts.</p>
+</div>
+
+{% endif %}
+
+{% endblock %}

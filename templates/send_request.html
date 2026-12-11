@@ -1,0 +1,61 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Send Access Request</h1>
+    <p>Request permission to access a governed database.</p>
+</div>
+
+<div class="form-container">
+    <form method="POST" action="{{ url_for('send_request') }}">
+
+        <div class="form-group">
+            <label for="database_id">Select Database</label>
+            <select name="database_id" id="database_id" required>
+                <option value="">Choose a database</option>
+                {% for db in databases %}
+                <option value="{{ db.database_id }}">
+                    {{ db.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="permission_level">Permission Level</label>
+            <select name="permission_level" id="permission_level" required>
+                <option value="">Choose permission</option>
+                <option value="Read">Read</option>
+                <option value="Write">Write</option>
+                <option value="Admin">Admin</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="access_type">Access Type</label>
+            <select name="access_type" id="access_type" required>
+                <option value="">Choose access type</option>
+                <option value="Temporary">Temporary (7 Days)</option>
+                <option value="Permanent">Permanent</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="justification">Justification</label>
+            <textarea name="justification"
+                      id="justification"
+                      rows="5"
+                      placeholder="Explain why you need database access..."
+                      required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Submit Request
+        </button>
+
+    </form>
+</div>
+
+{% endblock %}

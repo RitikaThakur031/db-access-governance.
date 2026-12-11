@@ -1,0 +1,84 @@
+
+{% extends "base.html" %}
+
+{% block title %}Users | DB Access Governance{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>User Management</h1>
+        <p>View and monitor registered system users.</p>
+    </div>
+</div>
+
+<div class="table-container">
+
+    <div class="table-header">
+        <h2>Registered Users</h2>
+        <span class="record-count">
+            Total Users: {{ users|length }}
+        </span>
+    </div>
+
+    {% if users %}
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Job Title</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.user_id }}</td>
+                    <td>{{ user.full_name }}</td>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.department_name or 'Not Assigned' }}</td>
+                    <td>{{ user.job_title or 'Not Specified' }}</td>
+
+                    <td>
+                        <span class="status-badge">
+                            {{ user.role }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="status-badge
+                            {% if user.status == 'Active' %}
+                                status-active
+                            {% else %}
+                                status-inactive
+                            {% endif %}">
+                            {{ user.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <h3>No Users Found</h3>
+        <p>There are currently no registered users.</p>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,72 @@
+
+{% extends "base.html" %}
+
+{% block title %}Access Requests | DB Access Governance{% endblock %}
+
+{% block content %}
+
+<section class="dashboard">
+
+    <div class="welcome-section">
+        <div>
+            <h1>Access Requests</h1>
+            <p>View all database access requests.</p>
+        </div>
+
+        <span class="status-badge">
+            {{ requests|length }} Requests
+        </span>
+    </div>
+
+    <div class="table-card">
+
+        <div class="table-heading">
+            <h2>All Access Requests</h2>
+            <p>Records retrieved directly from MySQL.</p>
+        </div>
+
+        {% if requests %}
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Username</th>
+                        <th>Database</th>
+                        <th>Permission</th>
+                        <th>Access Type</th>
+                        <th>Requested Until</th>
+                        <th>Status</th>
+                        <th>Requested At</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in requests %}
+                    <tr>
+                        <td>{{ item.request_id }}</td>
+                        <td>{{ item.full_name or "Unknown" }}</td>
+                        <td>{{ item.username or "N/A" }}</td>
+                        <td>{{ item.database_name or "Unknown" }}</td>
+                        <td>{{ item.permission_level }}</td>
+                        <td>{{ item.access_type }}</td>
+                        <td>{{ item.requested_until or "N/A" }}</td>
+                        <td>{{ item.status }}</td>
+                        <td>{{ item.requested_at or "N/A" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+        <p class="empty-message">No access requests found.</p>
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,77 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Access Grants</h1>
+    <p>View and manage approved database access permissions.</p>
+</div>
+
+{% if session.get('role') == 'Admin' %}
+<div style="margin-bottom: 20px;">
+    <form method="POST" action="{{ url_for('expire_grants') }}">
+        <button type="submit" class="btn btn-primary">
+            Check Temporary Grant Expiry
+        </button>
+    </form>
+</div>
+{% endif %}
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Grant ID</th>
+                <th>User</th>
+                <th>Database</th>
+                <th>Permission</th>
+                <th>Access Type</th>
+                <th>Granted At</th>
+                <th>Expires At</th>
+                <th>Status</th>
+                {% if session.get('role') == 'Admin' %}
+                <th>Action</th>
+                {% endif %}
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for grant in grants %}
+            <tr>
+                <td>{{ grant.grant_id }}</td>
+                <td>{{ grant.full_name }}</td>
+                <td>{{ grant.database_name }}</td>
+                <td>{{ grant.permission_level }}</td>
+                <td>{{ grant.access_type }}</td>
+                <td>{{ grant.granted_at }}</td>
+                <td>{{ grant.expires_at or 'Never' }}</td>
+                <td>{{ grant.status }}</td>
+
+                {% if session.get('role') == 'Admin' %}
+                <td>
+                    {% if grant.status == 'Active' %}
+                    <form method="POST"
+                          action="{{ url_for('revoke_grant', grant_id=grant.grant_id) }}"
+                          onsubmit="return confirm('Revoke this access grant?');">
+                        <button type="submit" class="btn btn-danger">
+                            Revoke
+                        </button>
+                    </form>
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+                {% endif %}
+            </tr>
+
+            {% else %}
+            <tr>
+                <td colspan="9">No access grants found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

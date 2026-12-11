@@ -1,0 +1,111 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | DB Access Governance{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Dashboard</h1>
+        <p>Welcome back, {{ full_name }}. Here's your system overview.</p>
+    </div>
+</div>
+
+<div class="stats-grid">
+
+    {% if session.get('role') == 'Admin' %}
+
+    <div class="stat-card">
+        <div class="stat-label">Total Users</div>
+        <div class="stat-number">{{ statistics.total_users }}</div>
+        <div class="stat-description">Registered system users</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Governed Databases</div>
+        <div class="stat-number">{{ statistics.total_databases }}</div>
+        <div class="stat-description">Managed databases</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Total Requests</div>
+        <div class="stat-number">{{ statistics.total_requests }}</div>
+        <div class="stat-description">Submitted access requests</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Access Grants</div>
+        <div class="stat-number">{{ statistics.total_grants }}</div>
+        <div class="stat-description">Recorded access permissions</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Security Risks</div>
+        <div class="stat-number">{{ statistics.total_risks }}</div>
+        <div class="stat-description">Recorded security findings</div>
+    </div>
+
+    {% else %}
+
+    <div class="stat-card">
+        <div class="stat-label">My Requests</div>
+        <div class="stat-number">
+            {{ statistics.total_requests }}
+        </div>
+        <div class="stat-description">Requests in the system</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Available Access Records</div>
+        <div class="stat-number">
+            {{ statistics.total_grants }}
+        </div>
+        <div class="stat-description">Total recorded grants</div>
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<div class="dashboard-section">
+
+    <h2>Quick Actions</h2>
+
+    <div class="quick-actions">
+
+        <a href="{{ url_for('send_request') }}" class="action-card">
+            <h3>Send Access Request</h3>
+            <p>Request database permissions.</p>
+        </a>
+
+        <a href="{{ url_for('my_requests') }}" class="action-card">
+            <h3>My Requests</h3>
+            <p>Check your request status.</p>
+        </a>
+
+        <a href="{{ url_for('access_grants') }}" class="action-card">
+            <h3>Access Grants</h3>
+            <p>View granted permissions.</p>
+        </a>
+
+        {% if session.get('role') == 'Admin' %}
+
+        <a href="{{ url_for('received_requests') }}" class="action-card">
+            <h3>Review Requests</h3>
+            <p>Approve or reject pending requests.</p>
+        </a>
+
+        <a href="{{ url_for('audit_logs') }}" class="action-card">
+            <h3>Audit Logs</h3>
+            <p>Review system activity records.</p>
+        </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
